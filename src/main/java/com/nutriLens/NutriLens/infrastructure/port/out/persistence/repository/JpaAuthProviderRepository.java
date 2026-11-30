@@ -18,7 +18,7 @@ public interface JpaAuthProviderRepository extends JpaRepository<AuthProviderEnt
     Optional<AuthProviderEntity> findByProviderEmailAndAuthProviderType(String providerEmail, AuthProviderType type);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<AuthProviderEntity> findFirstByProviderEmailAndAuthProviderType(String email, AuthProviderType type);
+    Optional<AuthProviderEntity> findFirstByProviderEmailAndAuthProviderTypeOrderByIdAsc(String email, AuthProviderType type);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<AuthProviderEntity> findByPasswordResetHashAndAuthProviderType(String hash, AuthProviderType type);

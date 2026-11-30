@@ -9,6 +9,10 @@ import org.mapstruct.Mapping;
 public interface AuthProviderMapper {
 
     @Mapping(source = "user", target = "user")
+    @Mapping(target = "passwordResetHash", ignore = true)
+    @Mapping(target = "passwordResetExpiresAt", ignore = true)
+    @Mapping(target = "passwordResetRequestedAt", ignore = true)
+    @Mapping(target = "passwordChangedAt", ignore = true)
     AuthProviderEntity toEntity(AuthProvider authProvider);
 
     @Mapping(source = "user", target = "user")

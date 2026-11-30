@@ -70,7 +70,7 @@ public class PasswordRecovery {
     }
 
     private Link issueLink(String email) {
-        return providers.findFirstByProviderEmailAndAuthProviderType(email, AuthProviderType.LOCAL)
+        return providers.findFirstByProviderEmailAndAuthProviderTypeOrderByIdAsc(email, AuthProviderType.LOCAL)
                 .filter(provider -> !provider.getUser().isDelete())
                 .map(provider -> {
                     Instant now = Instant.now();
