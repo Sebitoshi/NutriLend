@@ -1,7 +1,9 @@
 # Multi-stage build para optimizar el tamaño de la imagen
 
 # Etapa 1: Build
-FROM maven:3.9.9-eclipse-temurin-21-alpine AS build
+FROM eclipse-temurin:21-jdk-alpine AS build
+
+RUN apk add --no-cache wget unzip
 
 WORKDIR /app
 
@@ -9,16 +11,12 @@ WORKDIR /app
 COPY pom.xml .
 COPY .mvn .mvn
 COPY mvnw .
-COPY mvnw.cmd .
-
-# Descargar dependencias (se cachea si pom.xml no cambia)
-RUN ./mvnw dependency:go-offline -B
 
 # Copiar código fuente
 COPY src ./src
 
 # Compilar la aplicación
-RUN ./mvnw clean package -DskipTests -B
+RUN ./mvnw -B -ntp package -DskipTests
 
 # Etapa 2: Runtime
 FROM eclipse-temurin:21-jre-alpine
@@ -39,4 +37,4 @@ EXPOSE 8080
 ENV JAVA_OPTS="-Xmx512m -Xms256m"
 
 # Comando de inicio
-ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

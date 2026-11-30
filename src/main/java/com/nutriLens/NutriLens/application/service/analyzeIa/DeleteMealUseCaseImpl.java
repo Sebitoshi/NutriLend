@@ -1,5 +1,6 @@
 package com.nutriLens.NutriLens.application.service.analyzeIa;
 
+import com.nutriLens.NutriLens.application.exception.NotFound;
 import com.nutriLens.NutriLens.domain.model.MealAnalysis;
 import com.nutriLens.NutriLens.domain.port.in.analyzeIa.DeleteMealUseCase;
 import com.nutriLens.NutriLens.domain.port.out.MealAnalysisRepository;
@@ -22,11 +23,8 @@ public class DeleteMealUseCaseImpl implements DeleteMealUseCase {
     @Transactional
     public void delete(String analysisId, Long userId) {
         MealAnalysis analysis = mealAnalysisRepository.findById(analysisId)
-                .orElseThrow(() -> new RuntimeException("Análisis no encontrado: " + analysisId));
-
-        if (!analysis.getUserId().equals(userId)) {
-            throw new RuntimeException("No autorizado");
-        }
+                .filter(candidate -> userId.equals(candidate.getUserId()))
+                .orElseThrow(() -> new NotFound("Análisis no encontrado"));
 
         mealAnalysisRepository.softDelete(analysisId);
         mealRepository.softDeleteByUserAndTimestamp(userId, analysis.getAnalyzedAt());

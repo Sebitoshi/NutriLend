@@ -19,8 +19,8 @@ public class AuthProviderAdapter implements AuthProviderRepository {
     private final AuthProviderMapper authProviderMapper;
 
     @Override
-    public Optional<AuthProvider> findByProviderEmail(String email) {
-        return jpaAuthProviderRepository.findByProviderEmail(email)
+    public Optional<AuthProvider> findByProviderEmailAndType(String email, AuthProviderType type) {
+        return jpaAuthProviderRepository.findByProviderEmailAndAuthProviderType(email, type)
                 .map(authProviderMapper::toDomain);
     }
 

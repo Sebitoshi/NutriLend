@@ -6,7 +6,7 @@ import com.nutriLens.NutriLens.domain.model.AuthProviderType;
 import java.util.Optional;
 
 public interface AuthProviderRepository {
-    Optional<AuthProvider> findByProviderEmail(String email);
+    Optional<AuthProvider> findByProviderEmailAndType(String email, AuthProviderType type);
     Optional<AuthProvider> findByProviderUserIdAndType(String providerUserId, AuthProviderType type);
     AuthProvider save(AuthProvider authProvider);
 }

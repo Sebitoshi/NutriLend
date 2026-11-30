@@ -76,15 +76,13 @@ public class AuthController {
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Autenticacion exitosa",
                     content = @Content(schema = @Schema(implementation = AuthResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Datos de Google invalidos")
+            @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos"),
+            @ApiResponse(responseCode = "401", description = "Token de Google inválido"),
+            @ApiResponse(responseCode = "503", description = "Verificación con Google no disponible")
     })
     @PostMapping("/google")
     public ResponseEntity<AuthResponse> loginWithGoogle(@Valid @RequestBody GoogleLoginRequest request) {
-        AuthResult result = loginWithGoogleUseCase.loginWithGoogle(
-                request.getGoogleSub(),
-                request.getEmail(),
-                request.getName(),
-                request.getAvatarUrl());
+        AuthResult result = loginWithGoogleUseCase.loginWithGoogle(request.idToken());
         return ResponseEntity.ok(authDtoMapper.toDto(result));
     }
 

@@ -12,5 +12,5 @@ public interface MongoChatMessageRepository extends MongoRepository<ChatMessageD
     
     List<ChatMessageDocument> findByConversationIdAndUserIdOrderByCreateAtAsc(String conversationId, Long userId);
     
-    List<ChatMessageDocument> findByConversationIdOrderByCreateAtDesc(String conversationId, Pageable pageable);
+    List<ChatMessageDocument> findByConversationIdAndUserIdOrderByCreateAtDesc(String conversationId, Long userId, Pageable pageable);
 }

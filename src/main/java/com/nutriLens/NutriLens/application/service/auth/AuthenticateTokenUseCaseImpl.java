@@ -17,18 +17,7 @@ public class AuthenticateTokenUseCaseImpl implements AuthenticateTokenUseCase {
 
     @Override
     public UserSession execute(String token) {
-        if (token == null || token.isBlank()) {
-            throw new InvalidCredential("Token vacio");
-        }
-        if (!tokenValidator.isValid(token)) {
-            throw new InvalidCredential("Token invalido");
-        }
-        Long userId = tokenValidator.extractUserId(token)
+        return tokenValidator.validateAccessToken(token)
                 .orElseThrow(() -> new InvalidCredential("Token inválido"));
-
-        String email = tokenValidator.extractEmail(token)
-                .orElse("unknown");
-
-        return new UserSession(userId, email);
     }
 }

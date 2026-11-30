@@ -1,5 +1,6 @@
 package com.nutriLens.NutriLens.application.service.analyzeIa;
 
+import com.nutriLens.NutriLens.application.exception.NotFound;
 import com.nutriLens.NutriLens.domain.model.Meal;
 import com.nutriLens.NutriLens.domain.model.MealAnalysis;
 import com.nutriLens.NutriLens.domain.port.in.analyzeIa.ConfirmMealUseCase;
@@ -23,11 +24,8 @@ public class ConfirmMealUseCaseImpl implements ConfirmMealUseCase {
     @Transactional
     public void confirm(String analysisId, Long userId) {
         MealAnalysis analysis = mealAnalysisRepository.findById(analysisId)
-                .orElseThrow(() -> new RuntimeException("Análisis no encontrado: " + analysisId));
-
-        if (!analysis.getUserId().equals(userId)) {
-            throw new RuntimeException("No autorizado");
-        }
+                .filter(candidate -> userId.equals(candidate.getUserId()))
+                .orElseThrow(() -> new NotFound("Análisis no encontrado"));
 
         Meal meal = new Meal(
                 null,

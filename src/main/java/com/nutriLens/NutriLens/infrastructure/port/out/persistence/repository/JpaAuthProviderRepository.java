@@ -10,5 +10,5 @@ public interface JpaAuthProviderRepository extends JpaRepository<AuthProviderEnt
     Optional<AuthProviderEntity> findByProviderUserIdAndAuthProviderType(String providerUserId,
             AuthProviderType authProviderType);
 
-    Optional<AuthProviderEntity> findByProviderEmail(String providerEmail);
+    Optional<AuthProviderEntity> findByProviderEmailAndAuthProviderType(String providerEmail, AuthProviderType type);
 }

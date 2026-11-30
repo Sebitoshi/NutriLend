@@ -44,10 +44,8 @@ public class RegisterUserUseCaseImpl implements RegisterUserUseCase {
                     throw new Alredyexisting("Este usuario ya esta registrado");
                 });
 
-        System.out.println("DEBUG: Registering user " + email);
         String passwordHash = passwordHasher.hash(password);
 
-        System.out.println("DEBUG: Creating User object");
         User user = new User();
         user.setDisplayName(displayName);
         user.setEmail(email);

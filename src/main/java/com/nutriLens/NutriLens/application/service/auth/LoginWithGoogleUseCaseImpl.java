@@ -1,6 +1,8 @@
 package com.nutriLens.NutriLens.application.service.auth;
 
+import com.nutriLens.NutriLens.application.exception.Alredyexisting;
 import com.nutriLens.NutriLens.application.exception.InvalidCredential;
+import com.nutriLens.NutriLens.domain.port.out.GoogleIdentityVerifier;
 import com.nutriLens.NutriLens.domain.model.AuthProvider;
 import com.nutriLens.NutriLens.domain.model.AuthProviderType;
 import com.nutriLens.NutriLens.domain.model.User;
@@ -14,35 +16,35 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-
+@RequiredArgsConstructor
 public class LoginWithGoogleUseCaseImpl implements LoginWithGoogleUseCase {
 
     private final AuthProviderRepository authProviderRepository;
     private final UserRepository userRepository;
     private final TokenProvider tokenProvider;
 
-    public LoginWithGoogleUseCaseImpl(AuthProviderRepository authProviderRepository, UserRepository userRepository,
-            TokenProvider tokenProvider) {
-        this.authProviderRepository = authProviderRepository;
-        this.userRepository = userRepository;
-        this.tokenProvider = tokenProvider;
-    }
+    private final GoogleIdentityVerifier googleIdentityVerifier;
 
     @Override
     @Transactional
-    public AuthResult loginWithGoogle(String googleSub, String email, String name, String avatarUrl) {
+    public AuthResult loginWithGoogle(String idToken) {
+        GoogleIdentityVerifier.Identity identity = googleIdentityVerifier.verify(idToken);
 
         AuthProvider authProvider = authProviderRepository
-                .findByProviderUserIdAndType(googleSub, AuthProviderType.GOOGLE)
+                .findByProviderUserIdAndType(identity.subject(), AuthProviderType.GOOGLE)
                 .orElseGet(() -> {
+                    if (userRepository.findByEmail(identity.email()).isPresent()) {
+                        throw new Alredyexisting("Este usuario ya está registrado");
+                    }
+
                     User user = new User();
-                    user.setEmail(email);
-                    user.setDisplayName(name);
+                    user.setEmail(identity.email());
+                    user.setDisplayName(identity.name());
                     User savedUser = userRepository.save(user);
 
-                    AuthProvider newProvider = new AuthProvider(savedUser, AuthProviderType.GOOGLE, googleSub);
-                    newProvider.setProviderEmail(email);
-                    newProvider.setProviderAvatarUrl(avatarUrl);
+                    AuthProvider newProvider = new AuthProvider(savedUser, AuthProviderType.GOOGLE, identity.subject());
+                    newProvider.setProviderEmail(identity.email());
+                    newProvider.setProviderAvatarUrl(identity.avatarUrl());
                     return authProviderRepository.save(newProvider);
                 });
 

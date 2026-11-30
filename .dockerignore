@@ -35,3 +35,8 @@ RECIPES.md
 Dockerfile
 docker-compose*.yml
 .dockerignore
+
+# Local environment secrets
+.env
+.env.*
+!.env.example

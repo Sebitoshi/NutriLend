@@ -4,13 +4,6 @@ NutriLens es una plataforma avanzada de gestión nutricional impulsada por Intel
 
 ---
 
-## 🚀 Live Demo & API Documentation
-Puedes interactuar con la API en tiempo real y ver la documentación detallada de todos los endpoints aquí:
-
-👉 **[Live Swagger UI Documentation](https://nutrilens-0x37.onrender.com/swagger-ui/index.html)**
-
----
-
 ## ✨ Características Principales
 - **🤖 Análisis de Comidas con IA**: Sube fotos o audios de tus comidas para obtener un desglose nutricional automático (calorías, proteínas, carbohidratos, grasas).
 - **🥘 Generación de Recetas**: Obtén sugerencias de recetas personalizadas basadas en tus objetivos y preferencias.
@@ -21,7 +14,7 @@ Puedes interactuar con la API en tiempo real y ver la documentación detallada d
 ---
 
 ## 🛠️ Tecnologías Usadas
-- **Backend**: Java 21, Spring Boot 3.3.5
+- **Backend**: Java 21, Spring Boot 4.2.0
 - **Seguridad**: Spring Security, JWT (JSON Web Tokens)
 - **Base de Datos**: MySQL (Relacional), MongoDB (Conversaciones)
 - **IA**: Google Gemini AI (Análisis y Chat)
@@ -43,6 +36,8 @@ Para la mayoría de los endpoints, se requiere un header `Authorization: Bearer 
 
 ### Login con Google
 **POST** `/auth/google`
+
+Envía `{"idToken":"<token de identidad emitido por Google>"}`. El token debe estar emitido para el cliente configurado en `GOOGLE_CLIENT_ID`. [Verificación del token de Google en el servidor](https://developers.google.com/identity/sign-in/android/backend-auth).
 
 ---
 
@@ -66,36 +61,16 @@ Para la mayoría de los endpoints, se requiere un header `Authorization: Bearer 
 
 ---
 
-## ⚙️ Desarrollo Local
-1. Clona el repositorio.
-2. Configura las variables de entorno en un archivo `.env` en la raíz del proyecto:
+## ⚙️ Desarrollo local
 
-```env
-# Database Configuration
-SERVER_PORT=8080
-MYSQL_HOST=localhost
-MYSQL_PORT=3306
-MYSQL_DB=nutrilens
-MYSQL_USER=root
-MYSQL_PASSWORD=password
-MONGODB_URI=mongodb://localhost:27017/nutrilens
+Con Java 21 y Docker Compose, copia `.env.example` a `.env`, genera un valor independiente para cada contraseña y para `JWT_SECRET` con `openssl rand -hex 32`, y configura tus credenciales de Cloudinary y del proveedor de IA. Usa un valor hexadecimal para `MONGO_APP_PASSWORD`, que se incluye en la URI de MongoDB.
 
-# Security
-JWT_SECRET=your_super_secret_jwt_key_here
-JWT_EXPIRATION=86400000
+Ejecuta `docker compose up --build -d`. La API escucha en `http://localhost:8080`. Para usar Swagger localmente, configura `API_DOCS_ENABLED=true` y abre `/swagger-ui/index.html`. Si tu cliente web usa otro origen, configura su origen completo en `CORS_ALLOWED_ORIGINS`. Los orígenes se separan por comas.
 
-# external APIs
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-GEMINI_API_KEY=your_gemini_api_key_here
-GROQ_API_KEY=gsk_your_groq_api_key_here
+Si ejecutas el backend directamente con `./mvnw spring-boot:run`, exporta las variables de aplicación en tu entorno, incluidas `MYSQL_URL`, `MYSQL_USER`, `MYSQL_PASSWORD` y `MONGODB_URI`.
 
-# Mail Configuration (para verificacion de email y recuperacion de contrasena)
-MAIL_HOST=smtp.gmail.com
-MAIL_PORT=587
-MAIL_USERNAME=your_email@gmail.com
-MAIL_PASSWORD=your_app_password
-```
+## Actualización de una instalación existente
 
-3. Ejecuta con `./mvnw spring-boot:run`.
+- Cambia `JWT_SECRET` por un valor aleatorio nuevo y pide a los usuarios que vuelvan a iniciar sesión. La API requiere un token de acceso emitido por esta versión. Actualiza el cliente de Google para enviar `idToken` y revisa las cuentas de Google creadas antes de la corrección.
+- Si usaste las contraseñas antiguas de Docker Compose, cámbialas en MySQL y MongoDB. Los valores de inicialización de `.env` se aplican a volúmenes nuevos. Para reutilizar volúmenes de MongoDB, crea el usuario `nutriuser` con el rol `readWrite` en la base `nutrilens`. Haz una copia de seguridad antes de actualizar de MySQL 8.0 a 8.4.
+- Las fotos y los audios se guardan en Cloudinary y pueden abrirse con su URL. La entrega autenticada requiere cambios en el almacenamiento y en los clientes que muestran esos archivos.

@@ -3,12 +3,14 @@ package com.nutriLens.NutriLens.application.service.auth;
 import com.nutriLens.NutriLens.application.exception.InvalidCredential;
 
 import com.nutriLens.NutriLens.domain.model.AuthProvider;
+import com.nutriLens.NutriLens.domain.model.AuthProviderType;
 import com.nutriLens.NutriLens.domain.port.in.auth.AuthResult;
 import com.nutriLens.NutriLens.domain.port.in.auth.LoginUserUseCase;
 import com.nutriLens.NutriLens.domain.port.out.AuthProviderRepository;
 import com.nutriLens.NutriLens.domain.port.out.PasswordHasher;
 import com.nutriLens.NutriLens.domain.port.out.TokenProvider;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class LoginUseCaseImpl implements LoginUserUseCase {
@@ -24,13 +26,14 @@ public class LoginUseCaseImpl implements LoginUserUseCase {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public AuthResult login(String email, String password) {
-       AuthProvider authProvider = authProviderRepository.findByProviderEmail(email)
+       AuthProvider authProvider = authProviderRepository.findByProviderEmailAndType(email, AuthProviderType.LOCAL)
                 .orElseThrow(() -> new InvalidCredential("Acceso Invalido"));
 
         // feature: Crear metodo para eliminar usuario
         if (authProvider.getUser().isDelete()){
-            throw new InvalidCredential("No Valido");
+            throw new InvalidCredential("Acceso Invalido");
         }
 
         if (!passwordHasher.matches(password, authProvider.getPasswordHash())) {

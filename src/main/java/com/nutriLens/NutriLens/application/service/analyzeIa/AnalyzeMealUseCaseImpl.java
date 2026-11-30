@@ -40,13 +40,10 @@ public class AnalyzeMealUseCaseImpl implements AnalyzeMealUseCase {
                         userId, type, mealType, fileBytes.length);
 
                 String cloudinaryUrl = mediaStoragePort.upload(fileBytes, type);
-                log.info("Archivo subido a Cloudinary: {}", cloudinaryUrl);
 
                 log.info("Enviando a IA para analisis {}...", type);
                 NutritionProfile nutritionProfile = mealAiPort.analyze(fileBytes, type);
-                log.info("IA respondio: {} kcal, {}g protein, {}g carbs, {}g fats",
-                        nutritionProfile.getCalories(), nutritionProfile.getProtein(),
-                        nutritionProfile.getCarbs(), nutritionProfile.getFats());
+
 
                 MediaInput mediaInput = new MediaInput(
                                 type,
@@ -71,12 +68,9 @@ public class AnalyzeMealUseCaseImpl implements AnalyzeMealUseCase {
         public MealAnalysis analyzeText(Long userId, String description, MealType mealType) {
                 log.info("=== AnalyzeMealUseCaseImpl.analyzeText() - userId={}, mealType={} ===",
                         userId, mealType);
-                log.info("Descripcion: {}", description);
 
                 NutritionProfile nutritionProfile = mealAiPort.analyzeText(description);
-                log.info("IA respondio (texto): {} kcal, {}g protein, {}g carbs, {}g fats",
-                        nutritionProfile.getCalories(), nutritionProfile.getProtein(),
-                        nutritionProfile.getCarbs(), nutritionProfile.getFats());
+
 
                 MediaInput mediaInput = new MediaInput(
                                 MediaType.TEXT,

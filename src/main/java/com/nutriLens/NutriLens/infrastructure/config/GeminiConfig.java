@@ -1,12 +1,12 @@
 package com.nutriLens.NutriLens.infrastructure.config;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.web.client.ClientHttpRequestFactories;
-import org.springframework.boot.web.client.ClientHttpRequestFactorySettings;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
+import java.net.http.HttpClient;
 import java.time.Duration;
 
 @Configuration
@@ -20,13 +20,14 @@ public class GeminiConfig {
 
     @Bean
     public RestClient geminiRestClient() {
-        ClientHttpRequestFactorySettings settings = ClientHttpRequestFactorySettings.DEFAULTS
-                .withConnectTimeout(Duration.ofSeconds(15))
-                .withReadTimeout(Duration.ofSeconds(30));
+        HttpClient httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build();
+        JdkClientHttpRequestFactory requests = new JdkClientHttpRequestFactory(httpClient);
+        requests.setReadTimeout(Duration.ofSeconds(30));
 
         return RestClient.builder()
                 .baseUrl(baseUrl)
-                .requestFactory(ClientHttpRequestFactories.get(settings))
+                .defaultHeader("x-goog-api-key", apiKey)
+                .requestFactory(requests)
                 .build();
     }
 

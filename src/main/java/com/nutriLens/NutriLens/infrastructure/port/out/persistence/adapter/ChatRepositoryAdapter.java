@@ -36,9 +36,9 @@ public class ChatRepositoryAdapter implements ChatRepository {
     }
 
     @Override
-    public List<ChatMessage> findRecent(String conversationId, int limit) {
+    public List<ChatMessage> findRecent(String conversationId, Long userId, int limit) {
         List<ChatMessageDocument> documents = mongoChatMessageRepository
-                .findByConversationIdOrderByCreateAtDesc(conversationId, PageRequest.of(0, limit));
+                .findByConversationIdAndUserIdOrderByCreateAtDesc(conversationId, userId, PageRequest.of(0, limit));
         
         return documents.stream()
                 .map(chatMessageMapper::toDomain)

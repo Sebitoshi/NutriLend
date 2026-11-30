@@ -9,5 +9,5 @@ public interface ChatRepository {
 
     List<ChatMessage> findByConversationIdAndUserId (String conversationId, Long userId);
 
-    List<ChatMessage> findRecent(String conversationId, int limit);
+    List<ChatMessage> findRecent(String conversationId, Long userId, int limit);
 }

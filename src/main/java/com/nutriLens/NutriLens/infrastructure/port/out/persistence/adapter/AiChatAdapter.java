@@ -44,12 +44,12 @@ public class AiChatAdapter implements AiChatPort {
             // Intento principal con Groq (más rápido para modelos grandes)
             return sendWithGroq(context);
         } catch (Exception e) {
-            log.warn("Groq falló, intentando con Gemini: {}", e.getMessage());
+            log.warn("Groq falló, intentando con Gemini: {}", e.getClass().getSimpleName());
             try {
                 // Fallback automático a Gemini si Groq falla o se cae
                 return sendWithGemini(context);
             } catch (Exception ex) {
-                log.error("Ambos proveedores de IA fallaron para el chat", ex);
+                log.error("Ambos proveedores de IA fallaron para el chat ({})", ex.getClass().getSimpleName());
                 return "Lo siento, en este momento no puedo procesar tu solicitud. Intenta de nuevo más tarde.";
             }
         }
@@ -121,10 +121,7 @@ public class AiChatAdapter implements AiChatPort {
         GeminiRequest request = new GeminiRequest(contents, systemInstruction, null);
 
         GeminiResponse response = geminiRestClient.post()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/v1beta/models/gemini-2.5-flash-lite:generateContent")
-                        .queryParam("key", apiKey)
-                        .build())
+                .uri("/v1beta/models/gemini-2.5-flash-lite:generateContent")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()

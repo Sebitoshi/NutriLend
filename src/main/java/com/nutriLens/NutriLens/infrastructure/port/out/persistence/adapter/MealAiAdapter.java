@@ -1,7 +1,7 @@
 package com.nutriLens.NutriLens.infrastructure.port.out.persistence.adapter;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.nutriLens.NutriLens.domain.model.MediaType;
 import com.nutriLens.NutriLens.domain.model.NutritionProfile;
 import com.nutriLens.NutriLens.domain.port.out.MealAiPort;
@@ -47,17 +47,15 @@ public class MealAiAdapter implements MealAiPort {
         log.info("=== MealAiAdapter.analyze() recibido: type={}, bytes={} ===", type, fileByte.length);
         try {
             NutritionProfile result = analyzeWithGemini(fileByte, type);
-            log.info("Analyze con Gemini exitoso para {}: {} kcal", type, result.getCalories());
             return result;
         } catch (Exception e) {
-            log.warn("Gemini fallo para {}, intentando con Groq: {}", type, e.getMessage());
+            log.warn("Gemini fallo para {}, intentando con Groq: {}", type, e.getClass().getSimpleName());
             try {
                 NutritionProfile result = analyzeWithGroq(fileByte, type);
-                log.info("Analyze con Groq exitoso para {}: {} kcal", type, result.getCalories());
                 return result;
             } catch (Exception ex) {
-                log.error("Ambos proveedores de IA fallaron para {}", type, ex);
-                throw new RuntimeException("Error en analisis de IA para " + type + ": " + ex.getMessage(), ex);
+                log.error("Ambos proveedores de IA fallaron para {} ({})", type, ex.getClass().getSimpleName());
+                throw new RuntimeException("Error en analisis de IA para " + type, ex);
             }
         }
     }
@@ -68,12 +66,12 @@ public class MealAiAdapter implements MealAiPort {
         try {
             return analyzeTextWithGemini(description);
         } catch (Exception e) {
-            log.warn("Gemini fallo en analisis de texto, intentando con Groq: {}", e.getMessage());
+            log.warn("Gemini fallo en analisis de texto, intentando con Groq: {}", e.getClass().getSimpleName());
             try {
                 return analyzeTextWithGroq(description);
             } catch (Exception ex) {
-                log.error("Ambos proveedores de IA fallaron en analisis de texto", ex);
-                throw new RuntimeException("Error en analisis de texto IA: " + ex.getMessage(), ex);
+                log.error("Ambos proveedores de IA fallaron en analisis de texto ({})", ex.getClass().getSimpleName());
+                throw new RuntimeException("Error en analisis de texto IA", ex);
             }
         }
     }
@@ -110,10 +108,7 @@ public class MealAiAdapter implements MealAiPort {
 
         log.info("Enviando solicitud a Gemini para {}...", type);
         GeminiResponse response = geminiRestClient.post()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/v1beta/models/gemini-2.5-flash-lite:generateContent")
-                        .queryParam("key", apiKey)
-                        .build())
+                .uri("/v1beta/models/gemini-2.5-flash-lite:generateContent")
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()
@@ -121,7 +116,6 @@ public class MealAiAdapter implements MealAiPort {
 
         if (response != null && !response.candidates().isEmpty()) {
             String jsonText = response.candidates().get(0).content().parts().get(0).text();
-            log.debug("Respuesta de Gemini: {}", jsonText);
             return parseNutritionJson(jsonText);
         }
 
@@ -176,10 +170,7 @@ public class MealAiAdapter implements MealAiPort {
                 new GeminiRequest.GenerationConfig("application/json"));
 
         GeminiResponse response = geminiRestClient.post()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/v1beta/models/gemini-2.5-flash-lite:generateContent")
-                        .queryParam("key", apiKey)
-                        .build())
+                .uri("/v1beta/models/gemini-2.5-flash-lite:generateContent")
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()
@@ -187,7 +178,6 @@ public class MealAiAdapter implements MealAiPort {
 
         if (response != null && !response.candidates().isEmpty()) {
             String jsonText = response.candidates().get(0).content().parts().get(0).text();
-            log.debug("Respuesta de Gemini (texto): {}", jsonText);
             return parseNutritionJson(jsonText);
         }
 
@@ -258,11 +248,9 @@ public class MealAiAdapter implements MealAiPort {
             float protein = (float) root.path("protein").asDouble(0.0);
             float carbs = (float) root.path("carbs").asDouble(0.0);
             float fats = (float) root.path("fats").asDouble(0.0);
-            log.info("JSON parseado exitosamente: {} kcal, protein={}, carbs={}, fats={}",
-                    calories, protein, carbs, fats);
             return new NutritionProfile(calories, protein, carbs, fats);
         } catch (Exception e) {
-            log.error("Error parseando JSON de IA. Raw: {}", jsonText, e);
+            log.error("Error al procesar el JSON de IA ({})", e.getClass().getSimpleName());
             throw new RuntimeException("Error parseando respuesta de IA", e);
         }
     }

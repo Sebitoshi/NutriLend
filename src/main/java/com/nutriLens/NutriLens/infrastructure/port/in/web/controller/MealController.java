@@ -74,8 +74,10 @@ public class MealController {
                         @Parameter(description = "Tipo de comida: BREAKFAST, LUNCH, DINNER, SNACK") @RequestParam("mealType") MealType mealType)
                         throws IOException {
 
-                log.info("=== POST /api/meals/analyze - userId={}, type={}, mealType={}, fileName={}, fileSize={} ===",
-                        session.getUserId(), type, mealType, file.getOriginalFilename(), file.getSize());
+
+                if (type == MediaType.TEXT) {
+                        return ResponseEntity.badRequest().body(Map.of("error", "El archivo debe ser de imagen o audio"));
+                }
 
                 if (file.isEmpty()) {
                         log.warn("Archivo vacio recibido para analisis");
@@ -93,8 +95,6 @@ public class MealController {
 
                 MealAnalysisResponseDto responseDto = mealAnalysisDtoMapper.toDto(analysis);
 
-                log.info("Analisis completado exitosamente: id={}, {} kcal", analysis.getId(),
-                        analysis.getNutritionProfile().getCalories());
 
                 return ResponseEntity.ok(responseDto);
         }

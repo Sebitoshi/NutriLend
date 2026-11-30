@@ -35,8 +35,7 @@ public class EmailService {
 
     private void sendEmail(String to, String subject, String text) {
         if (fromEmail == null || fromEmail.isBlank()) {
-            log.warn("Mail no configurado. No se pudo enviar email a: {} (subject: {})", to, subject);
-            log.warn("Contenido del email:\nPara: {}\nAsunto: {}\n\n{}", to, subject, text);
+            log.warn("Correo saliente sin configurar");
             return;
         }
         try {
@@ -46,10 +45,8 @@ public class EmailService {
             message.setSubject(subject);
             message.setText(text);
             mailSender.send(message);
-            log.info("Email enviado exitosamente a: {}", to);
         } catch (Exception e) {
-            log.warn("No se pudo enviar email a {} (SMTP no disponible): {}", to, e.getMessage());
-            log.warn("Contenido del email:\nPara: {}\nAsunto: {}\n\n{}", to, subject, text);
+            log.warn("No se pudo enviar el correo ({})", e.getClass().getSimpleName());
         }
     }
 }

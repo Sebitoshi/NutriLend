@@ -32,7 +32,7 @@ public class SendChatMessageUseCaseImpl implements SendChatMessageUseCase {
     public String sendMessage(Long userId, String conversationId, String message) {
 
         // 1. Obtener el historial previo ANTES de guardar nada nuevo
-        List<ChatMessage> history = new ArrayList<>(chatRepository.findRecent(conversationId, 20));
+        List<ChatMessage> history = new ArrayList<>(chatRepository.findRecent(conversationId, userId, 20));
         java.util.Collections.reverse(history);
 
         // 2. Verificar o crear el System Message al inicio de la lista

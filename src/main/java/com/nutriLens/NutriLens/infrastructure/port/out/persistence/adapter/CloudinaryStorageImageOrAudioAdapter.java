@@ -37,8 +37,6 @@ public class CloudinaryStorageImageOrAudioAdapter implements MediaStoragePort {
 
             return result.get("secure_url").toString();
         } catch (Exception e) {
-            System.err.println("ERROR UPLOADING TO CLOUDINARY: " + e.getMessage());
-            e.printStackTrace();
             throw new RuntimeException("Error subiendo " + type + " a Cloudinary: " + e.getMessage(), e);
         }
     }
