@@ -1,0 +1,46 @@
+:root {
+  color-scheme: light;
+  font-family: "Aptos", "Segoe UI", system-ui, sans-serif;
+  color: #162b20;
+  background: #e9f1e9;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  min-height: 100svh;
+  margin: 0;
+  padding: 1.25rem;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 18% 15%, #f7fbf2, transparent 58%), #e9f1e9;
+}
+.card {
+  width: min(100%, 31rem);
+  padding: clamp(1.6rem, 7vw, 3rem);
+  background: #fff;
+  border: 1px solid #d5e4d5;
+  border-radius: 1.5rem;
+  box-shadow: 0 1.5rem 4rem #1e442218;
+}
+.brand { display: flex; align-items: center; gap: .7rem; font-weight: 750; }
+.brand-mark { width: 1.65rem; height: 1.65rem; background: #236344; border-radius: 72% 12% 72% 23%; }
+h1 { margin: 1.6rem 0 .65rem; font-size: clamp(1.8rem, 6vw, 2.35rem); line-height: 1.12; letter-spacing: -.045em; }
+p { color: #435a4a; line-height: 1.5; margin: 0 0 1.4rem; }
+form { display: grid; gap: .62rem; }
+label { font-size: .92rem; font-weight: 650; }
+input, button {
+  font: inherit;
+  padding: .8rem .95rem;
+  border-radius: .65rem;
+  min-height: 3rem;
+}
+input { min-width: 0; width: 100%; border: 1px solid #9cac9e; }
+input:focus-visible, button:focus-visible { outline: 3px solid #428b60; outline-offset: 3px; }
+button { margin-top: .55rem; cursor: pointer; background: #225c40; color: white; border: 1px solid transparent; font-weight: 700; }
+button:hover { background: #184a32; }
+button:disabled { opacity: .75; cursor: wait; }
+.secondary { background: transparent; color: #225c40; border-color: #b5cabc; }
+.secondary:hover { background: #eff6ed; }
+.hint { font-size: .9rem; margin: -.15rem 0 .45rem; }
+.status { margin: 1.1rem 0 0; padding: .75rem .9rem; border-radius: .65rem; background: #eaf5eb; color: #184025; }
+.status[data-error] { background: #fff1ea; color: #772b15; }

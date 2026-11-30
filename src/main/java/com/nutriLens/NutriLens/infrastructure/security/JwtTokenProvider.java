@@ -16,6 +16,7 @@ public class JwtTokenProvider implements TokenProvider {
 
     static final String TOKEN_USE = "token_use";
     static final String ACCESS = "access";
+    static final String ISSUED_AT_MS = "iat_ms";
 
     private final JwProperties properties;
     private final SecretKey jwtSigningKey;
@@ -37,6 +38,7 @@ public class JwtTokenProvider implements TokenProvider {
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plusMillis(expirationMs)))
                 .claim("id", user.getId())
+                .claim(ISSUED_AT_MS, now.toEpochMilli())
                 .claim("email", user.getEmail())
                 .claim(TOKEN_USE, tokenUse)
                 .signWith(jwtSigningKey, Jwts.SIG.HS512)

@@ -1,0 +1,11 @@
+{
+  "name": "nutrilens-password-recovery",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "nodemailer": "10.6.2"
+  }
+}

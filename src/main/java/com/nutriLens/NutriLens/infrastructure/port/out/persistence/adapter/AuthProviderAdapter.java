@@ -9,6 +9,7 @@ import com.nutriLens.NutriLens.infrastructure.port.out.persistence.repository.Jp
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.Optional;
 
 @Component
@@ -35,5 +36,9 @@ public class AuthProviderAdapter implements AuthProviderRepository {
         AuthProviderEntity entity = authProviderMapper.toEntity(authProvider);
         AuthProviderEntity savedEntity = jpaAuthProviderRepository.save(entity);
         return authProviderMapper.toDomain(savedEntity);
+    }
+    @Override
+    public boolean passwordChangedSince(Long userId, Instant issuedAt) {
+        return jpaAuthProviderRepository.existsByUserIdAndPasswordChangedAtGreaterThanEqual(userId, issuedAt);
     }
 }

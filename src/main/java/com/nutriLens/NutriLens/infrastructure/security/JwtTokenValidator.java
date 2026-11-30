@@ -9,6 +9,8 @@ import io.jsonwebtoken.Jwts;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
+import java.time.Instant;
+import java.util.Date;
 import java.util.Optional;
 
 @Component
@@ -30,10 +32,13 @@ public class JwtTokenValidator implements TokenValidator {
             Claims claims = parser.parseSignedClaims(token).getPayload();
             Long userId = claims.get("id", Long.class);
             String email = claims.getSubject();
-            if (userId == null || userId <= 0 || email == null || email.isBlank() || claims.getExpiration() == null) {
+            Date issuedAt = claims.getIssuedAt();
+            if (userId == null || userId <= 0 || email == null || email.isBlank() || issuedAt == null || claims.getExpiration() == null) {
                 return Optional.empty();
             }
-            return Optional.of(new UserSession(userId, email));
+            Long issuedAtMs = claims.get(JwtTokenProvider.ISSUED_AT_MS, Long.class);
+            Instant issued = issuedAtMs == null ? issuedAt.toInstant() : Instant.ofEpochMilli(issuedAtMs);
+            return Optional.of(new UserSession(userId, email, issued));
         } catch (JwtException | IllegalArgumentException ex) {
             return Optional.empty();
         }

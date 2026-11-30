@@ -26,7 +26,7 @@ public class LoginUseCaseImpl implements LoginUserUseCase {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthResult login(String email, String password) {
        AuthProvider authProvider = authProviderRepository.findByProviderEmailAndType(email, AuthProviderType.LOCAL)
                 .orElseThrow(() -> new InvalidCredential("Acceso Invalido"));
